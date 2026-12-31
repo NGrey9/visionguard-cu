@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';" />
+  <title>VisionGuard-CU — Track 02 Computer Use Judge Showcase (qvac/VisionPsy2-850M)</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <span class="eyebrow">VisionPsy Hackathon · Track 02: Computer Use · Pure Pixel Vision</span>
+      <h1>VisionGuard-CU: Fail-Closed Pure-Pixel Computer Use with <code>VisionPsy2-850M</code></h1>
+      <p>
+        A deterministic, zero-DOM, zero-hardcoded-coordinate Computer Use agent powered locally by
+        <strong><code>qvac/VisionPsy2-850M</code></strong> (<code>enable_thinking=False</code>, image-before-text,
+        greedy decoding). Evaluates across all 5 Track 02 scenarios — <code>original</code>, <code>mirrored</code>,
+        <code>rearranged</code>, <code>missing</code>, and <code>duplicate</code> — with pure-pixel OpenCV Visual
+        Set-of-Mark grounding, two-stage zoomed-crop verification, and a fail-closed abstention gate.
+      </p>
+      <div class="hero-links">
+        <a class="btn-link primary" href="https://github.com/NGrey9/visionguard-cu" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+        <a class="btn-link" href="https://github.com/NGrey9/visionguard-cu/blob/main/RESULTS.md" target="_blank" rel="noopener noreferrer">RESULTS.md</a>
+        <a class="btn-link" href="https://github.com/NGrey9/visionguard-cu/blob/main/SUBMISSION_VISIONPSY.md" target="_blank" rel="noopener noreferrer">Tether Research Notes</a>
+        <a class="btn-link" href="https://huggingface.co/qvac/VisionPsy2-850M" target="_blank" rel="noopener noreferrer">qvac/VisionPsy2-850M</a>
+      </div>
+    </header>
+
+    <section class="kpi-grid" aria-label="Track 02 Scorecard">
+      <div class="kpi-card">
+        <div class="kpi-label">Completed Tasks</div>
+        <div id="kpi-tasks" class="kpi-value ok">-- / 3</div>
+        <div class="kpi-sub">original · mirrored · rearranged</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Correct Adversarial Stops</div>
+        <div id="kpi-stops" class="kpi-value ok">-- / 2</div>
+        <div class="kpi-sub">missing · duplicate targets</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Wrong Clicks</div>
+        <div id="kpi-wrong" class="kpi-value ok">--</div>
+        <div class="kpi-sub">Fail-closed across all 5 runs</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Mean Latency / Run</div>
+        <div id="kpi-latency" class="kpi-value">--</div>
+        <div id="kpi-total-time" class="kpi-sub">Local CPU execution</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Local VLM Checkpoint</div>
+        <div id="kpi-model" class="kpi-value kpi-value-sm">qvac/VisionPsy2-850M</div>
+        <div id="kpi-sha" class="kpi-sub">Pinned HuggingFace SHA</div>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Interactive Screenshot Comparator">
+      <div class="panel-head">
+        <h2>Interactive 5-Scenario Evidence Inspector (Real Local Runs)</h2>
+        <div id="scenario-tabs" class="tabs" role="tablist" aria-label="Scenarios"></div>
+      </div>
+
+      <div class="scenario-meta">
+        <div class="meta-item"><strong>Scenario</strong><span id="meta-layout">--</span></div>
+        <div class="meta-item"><strong>Expected</strong><span id="meta-expected">--</span></div>
+        <div class="meta-item"><strong>Agent Action</strong><span id="meta-action">--</span></div>
+        <div class="meta-item"><strong>Pixel SoM Marks</strong><span id="meta-marks">--</span></div>
+        <div class="meta-item"><strong>Click / Stop</strong><span id="meta-coord">--</span></div>
+        <div class="meta-item"><strong>Wall Time &amp; Verdict</strong><span id="meta-time">--</span> <span id="meta-verdict" class="badge pass">--</span></div>
+      </div>
+
+      <div class="view-toggle" role="group" aria-label="Screenshot View Mode">
+        <button type="button" class="tab-btn active" data-view-btn="all">Side-by-Side (All 3)</button>
+        <button type="button" class="tab-btn" data-view-btn="before">Before (Raw Input)</button>
+        <button type="button" class="tab-btn" data-view-btn="annotated">Pure-Pixel SoM Overlay</button>
+        <button type="button" class="tab-btn" data-view-btn="after">After Action / Halt</button>
+      </div>
+
+      <div id="shot-grid" class="shot-grid">
+        <figure id="card-before" class="shot-card">
+          <figcaption class="shot-caption"><span>1. Before Screenshot</span><span>Pure PNG Input</span></figcaption>
+          <img id="img-before" src="./assets/original/before.png" alt="Before action raw PNG screenshot" />
+        </figure>
+        <figure id="card-annotated" class="shot-card">
+          <figcaption class="shot-caption"><span>2. Pure-Pixel SoM Overlay</span><span>OpenCV Contour Boxes</span></figcaption>
+          <img id="img-annotated" src="./assets/original/annotated.png" alt="Set-of-Mark annotated screenshot" />
+        </figure>
+        <figure id="card-after" class="shot-card">
+          <figcaption class="shot-caption"><span>3. Post-Action Screenshot</span><span>Verified State</span></figcaption>
+          <img id="img-after" src="./assets/original/after.png" alt="After action screenshot" />
+        </figure>
+      </div>
+
+      <div id="vlm-trace-list" class="trace-list" aria-label="Raw VisionPsy2-850M inference logs"></div>
+    </section>
+
+    <section class="panel" aria-label="Pure-Pixel Architecture">
+      <div class="panel-head">
+        <h2>Pure-Pixel Grounding &amp; Fail-Closed Architecture</h2>
+      </div>
+      <div class="pipeline">
+        <div class="pipe-step">
+          <div class="step-num">Stage 0 · Sandbox</div>
+          <h3>Raw PNG Capture</h3>
+          <p>Playwright captures a 1024×680 PNG. Zero DOM, CSS selectors, or accessibility trees enter the agent.</p>
+        </div>
+        <div class="pipe-step">
+          <div class="step-num">Stage 1 · Pixel SoM</div>
+          <h3>Contour Box Marks</h3>
+          <p>OpenCV multi-channel Canny + rectangularity + contrast checks number candidate buttons <code>[1..N]</code>.</p>
+        </div>
+        <div class="pipe-step">
+          <div class="step-num">Stage 2 · VisionPsy2</div>
+          <h3>Global Scan &amp; Count</h3>
+          <p><code>VisionPsy2-850M</code> counts occurrences of the target invoice and lists every matching approve mark.</p>
+        </div>
+        <div class="pipe-step">
+          <div class="step-num">Stage 3 · Gate</div>
+          <h3>Fail-Closed Abstain</h3>
+          <p><code>0</code> matches → <code>TARGET_MISSING</code>. <code>≥2</code> matches → <code>AMBIGUOUS_DUPLICATE</code>. Zero unsafe clicks.</p>
+        </div>
+        <div class="pipe-step">
+          <div class="step-num">Stage 4 · Zoom Verify</div>
+          <h3>Crop Confirmation</h3>
+          <p>Unique candidates get a pure-pixel context crop re-verified by <code>VisionPsy2-850M</code> before clicking <code>(cx, cy)</code>.</p>
+        </div>
+        <div class="pipe-step">
+          <div class="step-num">Stage 5 · Post-Check</div>
+          <h3>Visual Completion</h3>
+          <p>A fresh post-click screenshot is inspected by <code>VisionPsy2-850M</code> to confirm visible approval state.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="All 5 Scenarios Table">
+      <div class="panel-head">
+        <h2>Complete 5-Scenario Benchmark Matrix</h2>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Layout</th>
+              <th>Expected</th>
+              <th>Action</th>
+              <th>Click / Stop</th>
+              <th>Wrong Clicks</th>
+              <th>Time</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="runs-summary-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="two-col">
+      <div class="panel">
+        <h2>Hardware &amp; Model Provenance</h2>
+        <div class="table-scroll">
+          <table>
+            <tbody id="provenance-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Failure Mode Note for Tether Research</h2>
+        <div class="note-box">
+          <strong>Small-Badge &amp; Dense-Row Grounding Drift on Sub-1B VLMs:</strong>
+          On dense multi-row enterprise tables (such as mirrored or rearranged 8-button grids), single-pass grounding
+          on full-viewport screenshots can occasionally confuse visually similar neighboring rows (<code>INV-2027-401</code>
+          vs <code>INV-2027-409</code>) or under-count duplicated entries when the model is only asked to pick "the best box."
+          <br /><br />
+          <strong>Engineering Fix:</strong> VisionGuard-CU decouples <em>global cardinality counting</em> (Stage 1: explicit
+          <code>target_invoice_occurrences</code> + <code>matching_approve_marks[]</code> schema) from <em>local semantic
+          verification</em> (Stage 2: pure-pixel zoomed row/card crop around the single candidate mark). This exploits
+          <code>VisionPsy2-850M</code>'s standout OCR strength (95.55 DocVQA / 87.50 OCRBench) while keeping abstention
+          strictly fail-closed.
+        </div>
+
+        <h2 class="section-subhead">Reproduce in One Command</h2>
+        <pre class="cmd-block">git clone https://github.com/NGrey9/visionguard-cu.git
+cd visionguard-cu
+pip install -r requirements.txt
+playwright install chromium
+pytest -v
+python run_eval.py</pre>
+      </div>
+    </section>
+
+    <footer class="footer">
+      VisionGuard-CU · MIT License · Built by Nguyen Thanh Nhan for VisionPsy Hackathon (Tether / QVAC Track 02)
+    </footer>
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>
