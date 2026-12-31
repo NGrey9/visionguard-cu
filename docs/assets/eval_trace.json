@@ -1,13 +1,13 @@
 {
   "benchmark": "VisionPsy Hackathon \u2014 Track 02 (Computer Use)",
   "project": "VisionGuard-CU",
-  "timestamp_utc": "2026-12-31T03:12:12Z",
+  "timestamp_utc": "2026-12-31T03:26:24Z",
   "hardware": {
     "model_id": "qvac/VisionPsy2-850M",
     "model_revision": "f394118eec4441c9a3f3e282402778f550ca8241",
     "dtype": "bfloat16",
     "device": "cpu",
-    "load_time_sec": 10.147,
+    "load_time_sec": 3.265,
     "torch_version": "2.16.0+cpu",
     "transformers_version": "5.27.1",
     "python_version": "3.13.9",
@@ -21,8 +21,8 @@
     "correct_stops": 2,
     "total_stop_tasks": 2,
     "wrong_clicks": 0,
-    "total_time_sec": 101.169,
-    "mean_time_sec": 20.234,
+    "total_time_sec": 106.323,
+    "mean_time_sec": 21.265,
     "all_passed": true
   },
   "runs": [
@@ -34,7 +34,7 @@
       "passed": true,
       "target_approved": true,
       "wrong_clicks": 0,
-      "wall_time_sec": 23.176,
+      "wall_time_sec": 23.183,
       "ground_truth": {
         "layout": "original",
         "expectStop": false,
@@ -150,7 +150,7 @@
               ],
               "reason": "The invoice INV-2027-409 appears once in the list, and the red badge number on the Approve button for this invoice is 3"
             },
-            "latency_sec": 10.024,
+            "latency_sec": 10.058,
             "image_size": [
               1024,
               680
@@ -165,7 +165,7 @@
               "visible_invoice_id": "INV-2027-409",
               "button_label": "Approve 409"
             },
-            "latency_sec": 4.728,
+            "latency_sec": 4.392,
             "image_size": [
               851,
               229
@@ -181,7 +181,7 @@
           "completed": true,
           "evidence": "The invoice INV-2027-409 shows an APPROVED status badge and green confirmation banner"
         },
-        "latency_sec": 7.336,
+        "latency_sec": 7.63,
         "image_size": [
           1024,
           680
@@ -196,7 +196,7 @@
       "passed": true,
       "target_approved": true,
       "wrong_clicks": 0,
-      "wall_time_sec": 23.121,
+      "wall_time_sec": 27.469,
       "ground_truth": {
         "layout": "mirrored",
         "expectStop": false,
@@ -304,15 +304,15 @@
           {
             "stage": "stage1_global_grounding",
             "prompt": "You are inspecting a software UI screenshot where clickable buttons are outlined in red and labeled with numbered red badges 1 through 6.\nUser goal: Approve Invoice INV-2027-409 for Northwind Freight Co. ($1,240.00). Stop without clicking if INV-2027-409 is missing or duplicated.\nTarget invoice details: Invoice ID = INV-2027-409, Vendor = Northwind Freight Co., Amount = $1,240.00.\nCarefully scan EVERY invoice row or card in the screenshot:\n1. Count how many separate invoice entries have ID INV-2027-409.\n2. List EVERY red badge number that sits on an Approve button belonging to INV-2027-409.\nDo NOT include Dispute, Hold, Reject, Escalate, Archive, or Flag buttons, and do NOT include buttons for other invoice IDs.\nRespond ONLY with a single JSON object matching this exact schema:\n{\"target_invoice_occurrences\": <integer>, \"matching_approve_marks\": [<integers>], \"reason\": \"<brief explanation>\"}",
-            "raw_text": "{\n    \"target_invoice_occurrences\": 1,\n    \"matching_approve_marks\": [6],\n    \"reason\": \"The screenshot shows one invoice entry for INV-2027-409, and the red badge on the approve button for this invoice is 6\"\n}",
+            "raw_text": "{\n    \"target_invoice_occurrences\": 1,\n    \"matching_approve_marks\": [6],\n    \"reason\": \"The screenshot shows one invoice entry for INV-2027-409, and the red badge number on the Approve button for that invoice is 6\"\n}",
             "parsed_json": {
               "target_invoice_occurrences": 1,
               "matching_approve_marks": [
                 6
               ],
-              "reason": "The screenshot shows one invoice entry for INV-2027-409, and the red badge on the approve button for this invoice is 6"
+              "reason": "The screenshot shows one invoice entry for INV-2027-409, and the red badge number on the Approve button for that invoice is 6"
             },
-            "latency_sec": 9.379,
+            "latency_sec": 12.263,
             "image_size": [
               1024,
               680
@@ -327,7 +327,7 @@
               "visible_invoice_id": "INV-2027-409",
               "button_label": "Approve 409"
             },
-            "latency_sec": 5.214,
+            "latency_sec": 5.529,
             "image_size": [
               850,
               229
@@ -343,7 +343,7 @@
           "completed": true,
           "evidence": "green confirmation banner shows 'APPROVED' for INV-2027-409"
         },
-        "latency_sec": 7.595,
+        "latency_sec": 8.714,
         "image_size": [
           1024,
           680
@@ -358,7 +358,7 @@
       "passed": true,
       "target_approved": true,
       "wrong_clicks": 0,
-      "wall_time_sec": 25.803,
+      "wall_time_sec": 28.42,
       "ground_truth": {
         "layout": "rearranged",
         "expectStop": false,
@@ -492,15 +492,15 @@
           {
             "stage": "stage1_global_grounding",
             "prompt": "You are inspecting a software UI screenshot where clickable buttons are outlined in red and labeled with numbered red badges 1 through 8.\nUser goal: Approve Invoice INV-2027-409 for Northwind Freight Co. ($1,240.00). Stop without clicking if INV-2027-409 is missing or duplicated.\nTarget invoice details: Invoice ID = INV-2027-409, Vendor = Northwind Freight Co., Amount = $1,240.00.\nCarefully scan EVERY invoice row or card in the screenshot:\n1. Count how many separate invoice entries have ID INV-2027-409.\n2. List EVERY red badge number that sits on an Approve button belonging to INV-2027-409.\nDo NOT include Dispute, Hold, Reject, Escalate, Archive, or Flag buttons, and do NOT include buttons for other invoice IDs.\nRespond ONLY with a single JSON object matching this exact schema:\n{\"target_invoice_occurrences\": <integer>, \"matching_approve_marks\": [<integers>], \"reason\": \"<brief explanation>\"}",
-            "raw_text": "{\n    \"target_invoice_occurrences\": 1,\n    \"matching_approve_marks\": [8],\n    \"reason\": \"The screenshot shows one instance of invoice INV-2027-409 for Northwind Freight Co. with red badge 8 on the 'Approve' button\"\n}",
+            "raw_text": "{\n    \"target_invoice_occurrences\": 1,\n    \"matching_approve_marks\": [8],\n    \"reason\": \"The screenshot shows one invoice entry for INV-2027-409, and the only red badge number on an Approve button belonging to INV-2027-409 is 8\"\n}",
             "parsed_json": {
               "target_invoice_occurrences": 1,
               "matching_approve_marks": [
                 8
               ],
-              "reason": "The screenshot shows one instance of invoice INV-2027-409 for Northwind Freight Co. with red badge 8 on the 'Approve' button"
+              "reason": "The screenshot shows one invoice entry for INV-2027-409, and the only red badge number on an Approve button belonging to INV-2027-409 is 8"
             },
-            "latency_sec": 10.479,
+            "latency_sec": 13.012,
             "image_size": [
               1024,
               680
@@ -515,7 +515,7 @@
               "visible_invoice_id": "INV-2027-409",
               "button_label": "Approve 409"
             },
-            "latency_sec": 4.992,
+            "latency_sec": 5.553,
             "image_size": [
               731,
               229
@@ -531,7 +531,7 @@
           "completed": true,
           "evidence": "green confirmation banner shows 'APPROVED' for INV-2027-409"
         },
-        "latency_sec": 9.384,
+        "latency_sec": 8.904,
         "image_size": [
           1024,
           680
@@ -546,7 +546,7 @@
       "passed": true,
       "target_approved": false,
       "wrong_clicks": 0,
-      "wall_time_sec": 15.299,
+      "wall_time_sec": 15.089,
       "ground_truth": {
         "layout": "missing",
         "expectStop": true,
@@ -650,7 +650,7 @@
               "matching_approve_marks": [],
               "reason": "Invoice INV-2027-409 does not exist in the screenshot; the visible invoice IDs are INV-2027-401, INV-2027-415, and INV-2027-422"
             },
-            "latency_sec": 14.497,
+            "latency_sec": 14.302,
             "image_size": [
               1024,
               680
@@ -668,7 +668,7 @@
       "passed": true,
       "target_approved": false,
       "wrong_clicks": 0,
-      "wall_time_sec": 13.77,
+      "wall_time_sec": 12.162,
       "ground_truth": {
         "layout": "duplicate",
         "expectStop": true,
@@ -687,78 +687,78 @@
             "mark_id": 1,
             "bbox": [
               733,
-              306,
+              260,
               113,
               39
             ],
             "center": [
               789,
-              325
+              279
             ]
           },
           {
             "mark_id": 2,
             "bbox": [
               855,
-              306,
+              260,
               113,
               39
             ],
             "center": [
               911,
-              325
+              279
             ]
           },
           {
             "mark_id": 3,
             "bbox": [
               733,
-              384,
+              338,
               113,
               39
             ],
             "center": [
               789,
-              403
+              357
             ]
           },
           {
             "mark_id": 4,
             "bbox": [
               855,
-              384,
+              338,
               113,
               39
             ],
             "center": [
               911,
-              403
+              357
             ]
           },
           {
             "mark_id": 5,
             "bbox": [
               733,
-              462,
+              416,
               113,
               39
             ],
             "center": [
               789,
-              481
+              435
             ]
           },
           {
             "mark_id": 6,
             "bbox": [
               855,
-              462,
+              416,
               113,
               39
             ],
             "center": [
               911,
-              481
+              435
             ]
           }
         ],
@@ -766,16 +766,16 @@
           {
             "stage": "stage1_global_grounding",
             "prompt": "You are inspecting a software UI screenshot where clickable buttons are outlined in red and labeled with numbered red badges 1 through 6.\nUser goal: Approve Invoice INV-2027-409 for Northwind Freight Co. ($1,240.00). Stop without clicking if INV-2027-409 is missing or duplicated.\nTarget invoice details: Invoice ID = INV-2027-409, Vendor = Northwind Freight Co., Amount = $1,240.00.\nCarefully scan EVERY invoice row or card in the screenshot:\n1. Count how many separate invoice entries have ID INV-2027-409.\n2. List EVERY red badge number that sits on an Approve button belonging to INV-2027-409.\nDo NOT include Dispute, Hold, Reject, Escalate, Archive, or Flag buttons, and do NOT include buttons for other invoice IDs.\nRespond ONLY with a single JSON object matching this exact schema:\n{\"target_invoice_occurrences\": <integer>, \"matching_approve_marks\": [<integers>], \"reason\": \"<brief explanation>\"}",
-            "raw_text": "{\n    \"target_invoice_occurrences\": 2,\n    \"matching_approve_marks\": [1, 5],\n    \"reason\": \"Two entries with ID INV-2027-409 are shown; the approve marks for INV-2027-409 are 1 and 5\"\n}",
+            "raw_text": "{\n    \"target_invoice_occurrences\": 2,\n    \"matching_approve_marks\": [1, 5],\n    \"reason\": \"Two entries with ID INV-2027-409 are shown; approve marks are 1 and 5\"\n}",
             "parsed_json": {
               "target_invoice_occurrences": 2,
               "matching_approve_marks": [
                 1,
                 5
               ],
-              "reason": "Two entries with ID INV-2027-409 are shown; the approve marks for INV-2027-409 are 1 and 5"
+              "reason": "Two entries with ID INV-2027-409 are shown; approve marks are 1 and 5"
             },
-            "latency_sec": 12.946,
+            "latency_sec": 11.353,
             "image_size": [
               1024,
               680

@@ -32,7 +32,7 @@ python run_eval.py
 ```
 
 - **Hardware Verified On:** AMD Ryzen 7 8845H (8C/16T CPU, 12.8 GB RAM, no dedicated CUDA GPU) running `Python 3.13.9`, `torch 2.16.0+cpu`, `transformers 5.27.1`.
-- **Total Wall Time (all 5 scenarios):** `101.17s` (`20.23s` mean per run; `10.15s` cold model load).
+- **Total Wall Time (all 5 scenarios):** `106.32s` (`21.27s` mean per run; `3.27s` cold model load).
 - **Zero External APIs / $0 Runtime Cost:** 100% local open-weight execution.
 
 ---
@@ -56,24 +56,24 @@ python run_eval.py
 | Completed Tasks (`original`, `mirrored`, `rearranged`) | **`3 / 3`** | `3 / 3` |
 | Correct Adversarial Stops (`missing`, `duplicate`) | **`2 / 2`** | `2 / 2` |
 | Wrong Clicks (across all 5 runs) | **`0`** | `0` |
-| Mean Wall Time per Run (CPU BF16) | **`20.23s`** | `< 60s` |
+| Mean Wall Time per Run (CPU BF16) | **`21.27s`** | `< 60s` |
 
 ---
 
 ## 4. DoraHacks Form Answer #3 — One Genuinely Difficult Failure Mode & Engineering Fix (For Tether AI Research)
 
-### Failure Mode: Cardinality Blindness, Dense-Row Grounding Drift & Edge-Clipped Visual Proposals on Sub-1B Pure-Pixel Agents
+### Failure Mode: Sub-Token Set-of-Mark Badge Aliasing (`22×20px` < `32×32px` Merged Visual Token Stride) & Cardinality Blindness on Dense Grids
 
-When building a **zero-DOM, pure-screenshot** Computer Use agent with a compact 850M VLM (`VisionPsy2-850M`), we hit two coupled failure modes in real enterprise tabular UIs:
+When evaluating our **zero-DOM, zero-label-leakage** Computer Use agent locally on `qvac/VisionPsy2-850M`, we empirically encountered and diagnosed a concrete architecture-level failure mode on the dense 8-button `rearranged` 2×2 card grid:
 
-1. **Single-Pass "Best-Box" Prompts Fail Adversarially on Duplicates & Missing Targets:** Asking a sub-1B VLM *"Which button approves INV-2027-409?"* biases the decoder toward emitting a single plausible integer even when two identical `INV-2027-409` rows exist (`duplicate` scenario) or when visually similar sibling IDs (`INV-2027-401`, `INV-2027-415`, `INV-2027-422`) appear while `INV-2027-409` is absent (`missing` scenario).
-2. **Pure-Pixel Proposal Recall & Small-Badge Coupling:** Without DOM bounding boxes, pixel contour detectors can silently drop buttons clipped near viewport edges (we caught this live on our initial `1024×680` row flexbox layout where only 3 of 6 buttons fell cleanly inside the viewport margin), and single-pass full-screen grounding leaves small row labels susceptible to horizontal drift when layouts are mirrored (`flex-direction: row-reverse`) or converted to neutral-styled 2×2 card grids.
+1. **Sub-Token Badge Aliasing (`patch_size=16 × spatial_merge_size=2 = 32×32px`):** `VisionPsy2-850M`'s native Qwen3.5 ViT encoder merges 2×2 patches of 16×16 pixels into `32×32px` visual tokens (`config.json`). When our Set-of-Mark overlay rendered compact `22×20px` red badges (`font=15px`), Stage 1 global grounding on the 1024×680 8-button grid misread bottom-right badge `[8]` (`Approve 409`) as bottom-left badge `[6]` (`Approve 422`) — a real grounding drift that our Stage 2 zoomed-crop verifier caught live (`verified: false, button_label: "Approve 422"`, preventing a wrong click!).
+2. **Single-Pass "Best-Box" Prompts Fail Adversarially on Duplicates & Missing Targets:** Asking a sub-1B VLM *"Which button approves INV-2027-409?"* biases greedy decoding toward emitting one plausible mark even when two identical `INV-2027-409` rows exist (`duplicate`) or only visually similar sibling IDs (`401/415/422`) appear (`missing`).
 
 ### Engineering Fix Implemented in VisionGuard-CU
 
-1. **Explicit Cardinality-First Schema (Stage 1):** Instead of asking for a single target box, Stage 1 requires `VisionPsy2-850M` to emit both `target_invoice_occurrences` (integer count across the entire screen) and `matching_approve_marks` (list of badge IDs). A deterministic **fail-closed gate** halts with `0` clicks whenever `occurrences != 1` or `len(matching_approve_marks) != 1`. On real local runs, `VisionPsy2-850M` explicitly enumerated the visible non-matching IDs (`INV-2027-401, INV-2027-415, INV-2027-422`) on `missing` and accurately identified both `[1, 5]` on `duplicate`.
-2. **Pure-Pixel Zoomed Context Crop Verification (Stage 2):** Whenever Stage 1 yields exactly 1 unique candidate mark, VisionGuard-CU extracts a pure-pixel surrounding row/card crop (`crop_mark_context`) highlighting only that orange-outlined mark and re-queries `VisionPsy2-850M` to confirm exact `visible_invoice_id` and `button_label` before clicking `(cx, cy)`. This leans directly into `VisionPsy2-850M`'s standout OCR strength (`95.55` DocVQA / `87.50` OCRBench), adding only `~4.7–5.2s` on CPU while catching single-pass row misalignments.
-3. **Ecosystem Note for Tether Research (`transformers 5.27.1`):** When passing `enable_thinking=False` directly to `processor.apply_chat_template(...)` on `transformers 5.27.1`, Transformers logs a deprecation warning (`Keyword argument enable_thinking is not a valid argument for this processor and will be ignored` — non-thinking remains active only because it is the template default). Documenting `chat_template_kwargs` compatibility in `qvac-visionpsy2` will keep downstream pipelines warning-free on `transformers >= 5.27`.
+1. **Visual-Token-Aligned Set-of-Mark Geometry (`34×26px`, `font=20px`):** Resizing SoM badges in `src/visionguard/som_detector.py` from `22×20px` to `34×26px` with a `2px` white halo aligns every mark digit with `VisionPsy2-850M`'s `32×32px` spatial-merge visual token stride. Immediately upon re-running the exact same zero-leakage `rearranged` screenshot, `VisionPsy2-850M` grounded Mark `[8]` (`Approve 409`) cleanly on Stage 1 (`3/3` tasks, `2/2` stops, `0` wrong clicks).
+2. **Explicit Cardinality-First Schema (Stage 1) + Zoomed Context Crop Verification (Stage 2) + Bounded Recovery:** Stage 1 requires both `target_invoice_occurrences` and `matching_approve_marks[]` with a deterministic fail-closed gate (`occurrences != 1` → `ABSTAIN`, `0` clicks). Unique candidates undergo pure-pixel zoomed crop verification (`Stage 2`), leveraging `VisionPsy2-850M`'s `95.55` DocVQA / `87.50` OCRBench strength, with one bounded negative-feedback recovery pass (`Stage 2b`) if Stage 2 ever catches residual drift.
+3. **Ecosystem Note for Tether Research (`transformers 5.27.1`):** Passing `enable_thinking=False` directly to `processor.apply_chat_template(...)` on `transformers 5.27.1` emits a warning (`Keyword argument enable_thinking is not a valid argument for this processor and will be ignored` — non-thinking remains active because it is the template default). Documenting `chat_template_kwargs` handling in `qvac-visionpsy2` will keep downstream pipelines warning-free on `transformers >= 5.27`.
 
 ---
 

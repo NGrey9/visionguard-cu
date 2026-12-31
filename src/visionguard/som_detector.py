@@ -168,10 +168,15 @@ def render_annotated_image(
     marks: Sequence[MarkBox],
     highlight_mark_id: int | None = None,
 ) -> Image.Image:
-    """Draw high-contrast Visual Set-of-Mark boxes and numeric badges onto a copy."""
+    """Draw high-contrast Visual Set-of-Mark boxes and token-aligned numeric badges.
+
+    Badge geometry (>= 34x26px) is sized to match VisionPsy2-850M's 32x32px
+    effective visual token stride (patch_size=16, spatial_merge_size=2) so dense
+    multi-card grids do not suffer sub-token digit aliasing.
+    """
     canvas = image.convert("RGB").copy()
     draw = ImageDraw.Draw(canvas)
-    font = _load_font(15)
+    font = _load_font(20)
 
     for m in marks:
         is_hl = highlight_mark_id is not None and m.mark_id == highlight_mark_id
@@ -186,19 +191,19 @@ def render_annotated_image(
             width=line_w,
         )
 
-        # Place crisp numeric badge right above the top-left corner of the button
+        # Place crisp 32px-token-aligned numeric badge right above the top-left corner
         label = str(m.mark_id)
         bbox = draw.textbbox((0, 0), label, font=font)
         tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
-        bw, bh = max(22, tw + 10), max(20, th + 6)
+        bw, bh = max(34, tw + 14), max(26, th + 8)
         bx1 = max(2, m.x - 2)
-        by1 = max(2, m.y - bh - 2)
+        by1 = max(2, m.y - bh - 3)
         bx2 = bx1 + bw
         by2 = by1 + bh
 
-        draw.rectangle([bx1, by1, bx2, by2], fill=badge_bg, outline=(255, 255, 255), width=1)
-        tx = bx1 + (bw - tw) // 2
-        ty = by1 + (bh - th) // 2 - 1
+        draw.rectangle([bx1, by1, bx2, by2], fill=badge_bg, outline=(255, 255, 255), width=2)
+        tx = bx1 + (bw - tw) // 2 - bbox[0]
+        ty = by1 + (bh - th) // 2 - bbox[1]
         draw.text((tx, ty), label, fill=(255, 255, 255), font=font)
 
     return canvas

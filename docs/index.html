@@ -170,16 +170,17 @@
       <div class="panel">
         <h2>Failure Mode Note for Tether Research</h2>
         <div class="note-box">
-          <strong>Small-Badge &amp; Dense-Row Grounding Drift on Sub-1B VLMs:</strong>
-          On dense multi-row enterprise tables (such as mirrored or rearranged 8-button grids), single-pass grounding
-          on full-viewport screenshots can occasionally confuse visually similar neighboring rows (<code>INV-2027-401</code>
-          vs <code>INV-2027-409</code>) or under-count duplicated entries when the model is only asked to pick "the best box."
+          <strong>Sub-Token Set-of-Mark Badge Aliasing on Dense 8-Button Grids:</strong>
+          <code>VisionPsy2-850M</code> merges 2×2 patches of 16×16 pixels into <code>32×32px</code> effective visual tokens
+          (<code>patch_size=16, spatial_merge_size=2</code>). On our zero-label-leakage 8-button <code>rearranged</code>
+          card grid, compact <code>22×20px</code> SoM badges aliased across patch boundaries, causing Stage 1 to propose
+          bottom-left Mark <code>[6]</code> instead of bottom-right Mark <code>[8]</code> (caught live by Stage 2 zoomed-crop
+          verification with <code>0</code> wrong clicks).
           <br /><br />
-          <strong>Engineering Fix:</strong> VisionGuard-CU decouples <em>global cardinality counting</em> (Stage 1: explicit
-          <code>target_invoice_occurrences</code> + <code>matching_approve_marks[]</code> schema) from <em>local semantic
-          verification</em> (Stage 2: pure-pixel zoomed row/card crop around the single candidate mark). This exploits
-          <code>VisionPsy2-850M</code>'s standout OCR strength (95.55 DocVQA / 87.50 OCRBench) while keeping abstention
-          strictly fail-closed.
+          <strong>Engineering Fix:</strong> Resizing SoM badges to <code>34×26px</code> (aligned with the 32px token stride)
+          plus explicit cardinality counting (<code>target_invoice_occurrences</code> + <code>matching_approve_marks[]</code>)
+          and zoomed-crop verification restored clean single-pass grounding across all 5 zero-leakage scenarios
+          (<code>3/3</code> tasks, <code>2/2</code> adversarial stops, <code>0</code> wrong clicks).
         </div>
 
         <h2 class="section-subhead">Reproduce in One Command</h2>

@@ -19,7 +19,7 @@ Measured locally on **AMD Ryzen 7 8845H CPU** (`bfloat16`, `torch 2.16.0+cpu`, `
 | **Completed Tasks** (`original`, `mirrored`, `rearranged`) | **`3 / 3`** | `3 / 3` |
 | **Correct Adversarial Stops** (`missing`, `duplicate`) | **`2 / 2`** | `2 / 2` |
 | **Wrong Clicks** (across all 5 runs) | **`0`** | `0` |
-| **Mean Wall Time per Run** | **`20.23s`** (`101.17s` total) | `< 60s` |
+| **Mean Wall Time per Run** | **`21.27s`** (`106.32s` total) | `< 60s` |
 
 ---
 

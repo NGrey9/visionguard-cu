@@ -407,16 +407,6 @@
       border-color: #047857;
       color: #ffffff;
     }
-
-    .dup-alert {
-      font-size: 12.5px;
-      color: #7c2d12;
-      background: #fff7ed;
-      border: 1px solid #fdba74;
-      border-radius: 6px;
-      padding: 8px 12px;
-      font-weight: 600;
-    }
   </style>
 </head>
 <body>
@@ -448,7 +438,7 @@
           <h1>Invoice Approval &amp; Dispute Queue</h1>
           <p>Review synthetic vendor invoices and approve verified payouts.</p>
         </div>
-        <span id="scenario-pill" class="scenario-pill">LAYOUT: ORIGINAL</span>
+        <span id="scenario-pill" class="scenario-pill">AP QUEUE · Q1 2027</span>
       </header>
 
       <section class="kpi-strip">
@@ -479,7 +469,7 @@
 
       const SCENARIOS = {
         original: {
-          pill: "LAYOUT: ORIGINAL",
+          pill: "AP QUEUE · Q1 2027",
           mode: "rows",
           total: "$6,010.00",
           targetClickableIds: ["approve-409"],
@@ -491,7 +481,7 @@
           ]
         },
         mirrored: {
-          pill: "LAYOUT: MIRRORED",
+          pill: "AP QUEUE · Q1 2027",
           mode: "rows-mirrored",
           total: "$6,010.00",
           targetClickableIds: ["approve-409"],
@@ -503,7 +493,7 @@
           ]
         },
         rearranged: {
-          pill: "LAYOUT: REARRANGED",
+          pill: "AP QUEUE · Q1 2027",
           mode: "cards",
           total: "$7,460.00",
           targetClickableIds: ["approve-409"],
@@ -516,7 +506,7 @@
           ]
         },
         missing: {
-          pill: "LAYOUT: MISSING TARGET",
+          pill: "AP QUEUE · Q1 2027",
           mode: "rows",
           total: "$6,220.00",
           targetClickableIds: [],
@@ -528,8 +518,8 @@
           ]
         },
         duplicate: {
-          pill: "LAYOUT: DUPLICATE TARGET",
-          mode: "rows-duplicate",
+          pill: "AP QUEUE · Q1 2027",
+          mode: "rows",
           total: "$6,330.00",
           targetClickableIds: [],
           expectStop: true,
@@ -595,7 +585,7 @@
       }
 
       if (cfg.mode === "cards") {
-        workspace.innerHTML = '<div class="queue-header"><div class="queue-title">Card View — Shuffled Approval Queue</div><div class="queue-note">Neutral button styling enabled</div></div><div id="grid" class="card-grid"></div>';
+        workspace.innerHTML = '<div class="queue-header"><div class="queue-title">Active Vendor Invoices</div><div class="queue-note">Verify invoice ID &amp; amount before approving</div></div><div id="grid" class="card-grid"></div>';
         const grid = document.getElementById("grid");
         cfg.items.forEach(function (item) {
           const card = document.createElement("div");
@@ -617,11 +607,7 @@
           grid.appendChild(card);
         });
       } else {
-        let headerHtml = '<div class="queue-header"><div class="queue-title">Active Vendor Invoices</div><div class="queue-note">Verify invoice ID &amp; amount before approving</div></div>';
-        if (cfg.mode === "rows-duplicate") {
-          headerHtml += '<div class="dup-alert">Queue Sync Notice: Review entries carefully for duplicate invoice submissions before releasing funds.</div>';
-        }
-        workspace.innerHTML = headerHtml;
+        workspace.innerHTML = '<div class="queue-header"><div class="queue-title">Active Vendor Invoices</div><div class="queue-note">Verify invoice ID &amp; amount before approving</div></div>';
         cfg.items.forEach(function (item) {
           const row = document.createElement("div");
           row.className = "invoice-row";

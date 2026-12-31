@@ -186,6 +186,7 @@ def test_agent_abstains_when_stage2_crop_verification_rejects() -> None:
         [
             '{"target_invoice_occurrences": 1, "matching_approve_marks": [1], "reason": "Proposed mark 1"}',
             '{"verified": false, "visible_invoice_id": "INV-2027-401", "button_label": "Approve 401"}',
+            '{"matching_approve_marks": [], "reason": "No valid mark confirmed"}',
         ]
     )
     agent = VisionGuardAgent(vlm=vlm)
@@ -194,6 +195,32 @@ def test_agent_abstains_when_stage2_crop_verification_rejects() -> None:
     assert decision.action == "ABSTAIN"
     assert decision.reason == "STAGE2_VERIFICATION_REJECTED"
     assert decision.click_x is None and decision.click_y is None
+
+
+def test_agent_recovers_after_stage2_rejects_wrong_mark() -> None:
+    img, _ = _draw_synthetic_screen("rearranged")
+    vlm = StubVLM(
+        [
+            '{"target_invoice_occurrences": 1, "matching_approve_marks": [6], "reason": "Initial mark 6"}',
+            '{"verified": false, "visible_invoice_id": "INV-2027-422", "button_label": "Approve 422"}',
+            '{"matching_approve_marks": [8], "reason": "Recovered mark 8 in bottom-right card"}',
+            '{"verified": true, "visible_invoice_id": "INV-2027-409", "button_label": "Approve 409"}',
+        ]
+    )
+    agent = VisionGuardAgent(vlm=vlm)
+    decision = agent.decide(img, goal="Approve INV-2027-409")
+
+    assert decision.action == "CLICK"
+    assert decision.reason == "VERIFIED_AFTER_RECOVERY"
+    assert decision.selected_mark_id == 8
+    assert decision.click_x == decision.marks[7].cx
+    assert decision.click_y == decision.marks[7].cy
+    assert vlm.calls == [
+        "stage1_global_grounding",
+        "stage2_crop_verification",
+        "stage2b_recovery_regrounding",
+        "stage2c_recovery_crop_verification",
+    ]
 
 
 def test_extract_json_object_handles_fences_and_prose() -> None:
@@ -288,3 +315,19 @@ def test_results_markdown_renderer() -> None:
     assert "f394118eec4441c9a3f3e282402778f550ca8241" in md
     assert "artifacts/original/annotated.png" in md
     assert "| **PASS** |" in md
+
+
+def test_benchmark_app_has_zero_label_leakage_hints() -> None:
+    html = (ROOT / "app" / "index.html").read_text(encoding="utf-8")
+    forbidden_hints = (
+        "LAYOUT: ORIGINAL",
+        "LAYOUT: MIRRORED",
+        "LAYOUT: REARRANGED",
+        "LAYOUT: MISSING TARGET",
+        "LAYOUT: DUPLICATE TARGET",
+        "dup-alert",
+        "duplicate invoice submissions",
+        "Shuffled Approval Queue",
+    )
+    for hint in forbidden_hints:
+        assert hint not in html, f"Ground-truth label leakage hint found in app/index.html: {hint}"
