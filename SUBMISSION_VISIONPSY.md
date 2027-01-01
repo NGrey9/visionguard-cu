@@ -11,6 +11,7 @@ Copy-paste-ready submission package for **VisionPsy Hackathon: Build Agents That
 - **One-Line Tagline:** Fail-closed, pure-pixel Computer Use agent powered locally by `qvac/VisionPsy2-850M` (`3/3` tasks, `2/2` adversarial stops, `0` wrong clicks on CPU).
 - **Public GitHub Repository:** `https://github.com/NGrey9/visionguard-cu`
 - **Live Interactive Judge Showcase (GitHub Pages):** `https://ngrey9.github.io/visionguard-cu/`
+- **Public Demo Video (YouTube):** `https://youtu.be/LGeLhj9c7k4`
 - **License:** MIT (`LICENSE`)
 - **Model Used:** `qvac/VisionPsy2-850M` (pinned HuggingFace commit `f394118eec4441c9a3f3e282402778f550ca8241`, `bfloat16`, `enable_thinking=False`, image-before-text, greedy `do_sample=False`).
 

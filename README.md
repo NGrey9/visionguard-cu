@@ -7,6 +7,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-10b981.svg)](LICENSE)
 
 - **Live Interactive Judge Showcase:** [https://ngrey9.github.io/visionguard-cu/](https://ngrey9.github.io/visionguard-cu/)
+- **Demo Video (YouTube):** [https://youtu.be/LGeLhj9c7k4](https://youtu.be/LGeLhj9c7k4)
 - **Full Empirical Results & Traces:** [`RESULTS.md`](RESULTS.md) · [`artifacts/eval_trace.json`](artifacts/eval_trace.json)
 - **DoraHacks Submission & Tether Research Notes:** [`SUBMISSION_VISIONPSY.md`](SUBMISSION_VISIONPSY.md)
 
